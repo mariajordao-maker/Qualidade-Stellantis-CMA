@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Power BI Scroll Único</title>
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        zoom: 100%;
+    }
+
+    .page {
+        height: 2600px; /* maior que o Power BI */
+    }
+
+    iframe {
+        width: 110%;
+        height: 2600px; /* MAIOR que 2500px */
+        border: none;
+        display: block;
+    }
+
+    .bottom-space {
+        height: 900px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <iframe
+        src="https://app.powerbi.com/reportEmbed?reportId=ec4f22f4-98ca-433a-8662-99c42c3f16e9&autoAuth=true&ctid=d852d5cd-724c-4128-8812-ffa5db3f8507"
+        scrolling="no"
+        allowfullscreen>
+    </iframe>
+
+    <div class="bottom-space"></div>
+
+</div>
+
+<script>
+    /* ===== CONFIGURAÇÕES ===== */
+    const speed = 0.5;                 // velocidade do scroll
+    const scrollDelay = 35;             // fluidez
+    const pauseTime = 5000;             // pausa no topo (ms)
+    const refreshTime = 4 * 60 * 60 * 1000; // 4 horas
+
+    let interval = null;
+    let scrolling = false;
+
+    /* ===== FUNÇÕES ===== */
+    function startScroll() {
+        if (scrolling) return;
+        scrolling = true;
+
+        interval = setInterval(() => {
+            window.scrollBy(0, speed);
+
+            if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight) {
+                stopScrollAndPause();
+            }
+        }, scrollDelay);
+    }
+
+    function stopScrollAndPause() {
+        clearInterval(interval);
+        scrolling = false;
+
+        window.scrollTo(0, 0);
+
+        setTimeout(() => {
+            startScroll();
+        }, pauseTime);
+    }
+
+    /* ===== INÍCIO COM PAUSA ===== */
+    setTimeout(() => {
+        startScroll();
+    }, pauseTime);
+
+    /* ===== REFRESH AUTOMÁTICO A CADA 4 HORAS ===== */
+    setTimeout(() => {
+        location.reload();
+    }, refreshTime);
+</script>
+
+</body>
+</html>
